@@ -59,7 +59,7 @@ socket.on('connect_error', (err) => {
   console.error('Connection error:', err);
   const errEl = $('joinError');
   if (errEl) {
-    errEl.textContent = '🔌 Connecting to server... (Please wait ~45s for Render to wake up)';
+    errEl.textContent = '🔌 Verbindung zum Server wird hergestellt... (Bitte warte ungefähr 45 Sekunden, bis Render gestartet ist.)';
   }
 });
 
@@ -116,7 +116,7 @@ function cleanForm() {
   if ($('qmAnswer')) $('qmAnswer').value = '0';
   if ($('qmExplanation')) $('qmExplanation').value = '';
   editingIndex = null;
-  if ($('saveQuestion')) $('saveQuestion').textContent = 'Add Question';
+  if ($('saveQuestion')) $('saveQuestion').textContent = 'Frage hinzufügen';
   setStatus('');
 }
 
@@ -132,15 +132,15 @@ function getFormQuestion() {
   const explanation = $('qmExplanation') ? $('qmExplanation').value.trim() : '';
 
   if (!question) {
-    setStatus('Please enter a question.', 'error-text');
+    setStatus('Bitte gib eine Frage ein.', 'error-text');
     return null;
   }
   if (options.length < 2) {
-    setStatus('Please enter at least two options.', 'error-text');
+    setStatus('Bitte gib mindestens zwei Antwortmöglichkeiten ein.', 'error-text');
     return null;
   }
   if (answer < 0 || answer >= options.length) {
-    setStatus('Correct answer must match an available option.', 'error-text');
+    setStatus('Die richtige Antwort muss einer vorhandenen Antwortmöglichkeit entsprechen.', 'error-text');
     return null;
   }
   return {
@@ -161,12 +161,12 @@ function syncQuestionsToServer() {
     res => {
       if (!res || !res.ok) {
         setStatus(
-          res?.error || 'Unable to save questions.',
+          res?.error || 'Die Fragen konnten nicht gespeichert werden.',
           'error-text'
         );
         return;
       }
-      setStatus('Questions saved successfully.', 'success-text');
+      setStatus('Die Fragen wurden erfolgreich gespeichert.', 'success-text');
       hostQuestions = res.summary.questions || hostQuestions;
       saveQuestionsLocally();
       renderQuestionManager();
@@ -181,7 +181,7 @@ if (hostBtn) {
   hostBtn.onclick = () => {
     if (!socket.connected) {
       socket.connect();
-      alert("🔌 Connecting to server... Please wait a few seconds and try clicking again! (Render takes ~45 seconds to spin up on first load)");
+      alert("🔌 Verbindung zum Server wird hergestellt... Bitte warte einige Sekunden und versuche es erneut! (Beim ersten Laden benötigt Render ungefähr 45 Sekunden zum Starten.)");
       return;
     }
     socket.emit('host:create', {}, async res => {
@@ -193,7 +193,7 @@ if (hostBtn) {
       history.replaceState(null, '', '/?room=' + roomId + '&role=host');
       show('lobby-screen');
 
-      if ($('roomPill')) $('roomPill').textContent = 'Room ' + roomId;
+      if ($('roomPill')) $('roomPill').textContent = 'Raum ' + roomId;
       if ($('lobby-room-code')) $('lobby-room-code').textContent = roomId;
       const qr = await fetch('/api/room/' + roomId + '/qr').then(r => r.json());
       if ($('lobby-qr-img')) $('lobby-qr-img').src = qr.dataUrl;
@@ -246,10 +246,10 @@ if (joinLobbyBtn) {
 }
 
 function joinPlayer(nameToRegister) {
-  const name = nameToRegister || 'Guest';
+  const name = nameToRegister || 'Gast';
   if (!socket.connected) {
     socket.connect();
-    alert("🔌 Connecting to server... Please wait.");
+    alert("🔌 Verbindung zum Server wird hergestellt... Bitte warten.");
     return;
   }
   socket.emit(
@@ -261,14 +261,14 @@ function joinPlayer(nameToRegister) {
     res => {
       if (!res || !res.ok) {
         const errEl = $('joinError');
-        if (errEl) errEl.textContent = res?.error || 'Unable to join quiz.';
+        if (errEl) errEl.textContent = res?.error || 'Der Beitritt zum Quiz ist fehlgeschlagen.';
         return;
       }
       sessionStorage.setItem('quiz_roomId', roomId);
       sessionStorage.setItem('quiz_role', 'player');
       sessionStorage.setItem('quiz_playerName', name);
       show('playerPanel');
-      if ($('roomPill')) $('roomPill').textContent = 'Room ' + roomId;
+      if ($('roomPill')) $('roomPill').textContent = 'Raum ' + roomId;
       render(res.summary);
     }
   );
@@ -282,7 +282,7 @@ if (roomId && role === 'player') {
   }
 } else if (roomId && role === 'host') {
   show('lobby-screen');
-  if ($('roomPill')) $('roomPill').textContent = 'Room ' + roomId;
+  if ($('roomPill')) $('roomPill').textContent = 'Raum ' + roomId;
   if ($('lobby-room-code')) $('lobby-room-code').textContent = roomId;
   if ($('host-controls')) $('host-controls').style.display = 'block';
   fetch('/api/room/' + roomId + '/qr').then(r => r.json()).then(qr => {
@@ -323,7 +323,7 @@ function showAllCorrectAnswers() {
   const questions = latest?.questions?.length > 0 ? latest.questions : hostQuestions;
   if (!questions || questions.length === 0) {
     if ($('hostOptions')) {
-      $('hostOptions').innerHTML = '<div class="explanation">No questions available.</div>';
+      $('hostOptions').innerHTML = '<div class="explanation">Keine Fragen verfügbar.</div>';
     }
     return;
   }
@@ -331,15 +331,15 @@ function showAllCorrectAnswers() {
     .map((question, index) => {
       const answerIndex = Number(question.answer);
       return '<div style="border:1px solid #ddd; padding:12px; margin-bottom:12px; border-radius:8px; background:#f8fff8;">' +
-        '<b>Q' + (index + 1) + ':</b> ' + esc(question.question) + '<br><br>' +
-        '✅ <b>Correct Answer:</b> ' + letter(answerIndex) + '. ' + esc(question.options[answerIndex]) + '<br><br>' +
-        '💡 ' + esc(question.explanation || 'No explanation available') +
+        '<b>Frage ' + (index + 1) + ':</b> ' + esc(question.question) + '<br><br>' +
+        '✅ <b>Richtige Antwort:</b> ' + letter(answerIndex) + '. ' + esc(question.options[answerIndex]) + '<br><br>' +
+        '💡 ' + esc(question.explanation || 'Keine Erklärung verfügbar') +
         '</div>';
     })
     .join('');
-  if ($('hostQuestion')) $('hostQuestion').textContent = '✅ Complete Answer Key';
+  if ($('hostQuestion')) $('hostQuestion').textContent = '✅ Vollständige Lösungen';
   if ($('hostOptions')) {
-    $('hostOptions').innerHTML = '<div><h3>All Correct Answers</h3>' + allAnswersHtml + '</div>';
+    $('hostOptions').innerHTML = '<div><h3>Alle richtigen Antworten</h3>' + allAnswersHtml + '</div>';
   }
   if ($('bars')) $('bars').innerHTML = '';
   if ($('hostExplanation')) {
@@ -411,7 +411,7 @@ function renderHost(summary, q) {
     if (lobbyPlayersList) {
       lobbyPlayersList.innerHTML = summary.participants
         .map(p => '<span class="player-badge">' + esc(p.name) + '</span>')
-        .join('') || '<p class="muted">Waiting for participants... </p>';
+        .join('') || '<p class="muted">Warten auf Teilnehmende... </p>';
     }
     return;
   }
@@ -419,10 +419,10 @@ function renderHost(summary, q) {
     const progress = $('progress');
     if (progress) progress.textContent = summary.totalQuestions + '/' + summary.totalQuestions;
     const hostQuestion = $('hostQuestion');
-    if (hostQuestion) hostQuestion.textContent = '🎉 Quiz Completed!';
+    if (hostQuestion) hostQuestion.textContent = '🎉 Quiz abgeschlossen!';
     const hostOptions = $('hostOptions');
     if (hostOptions) {
-      hostOptions.innerHTML = '<div class="explanation"><b>The quiz is completed.</b><br><br>Scores are shown below. Click Show Answer to display correct answers.</div>';
+      hostOptions.innerHTML = '<div class="explanation"><b>Das Quiz ist abgeschlossen.</b><br><br>Die Ergebnisse stehen unten. Klicke auf „Antwort anzeigen“, um die richtigen Antworten zu sehen.</div>';
     }
     const bars = $('bars');
     if (bars) bars.innerHTML = '';
@@ -434,7 +434,7 @@ function renderHost(summary, q) {
     const leaderboard = summary.leaderboard || [];
     const participants = $('participants');
     if (participants) {
-      participants.innerHTML = '<h3>🏆 Final Leaderboard</h3>' + (
+      participants.innerHTML = '<h3>🏆 Endrangliste</h3>' + (
         leaderboard.length > 0
           ? leaderboard
               .map((player, index) => {
@@ -445,7 +445,7 @@ function renderHost(summary, q) {
                   '</div>';
               })
               .join('')
-          : '<p class="muted">No scores available.</p>'
+          : '<p class="muted">Keine Ergebnisse verfügbar.</p>'
       );
     }
     return;
@@ -461,7 +461,7 @@ function renderHost(summary, q) {
   if (sidebarParticipantsList) {
     sidebarParticipantsList.innerHTML = summary.participants
       .map(p => '<span class="sidebar-name">' + esc(p.name) + '</span>')
-      .join('') || '<p class="muted" style="font-size:12px;">No one joined yet</p>';
+      .join('') || '<p class="muted" style="font-size:12px;">Noch niemand ist beigetreten</p>';
   }
   const hostOptions = $('hostOptions');
   if (hostOptions) {
@@ -501,13 +501,13 @@ function renderHost(summary, q) {
         const answered = summary.responses[p.id] !== undefined ? ' ✓' : '';
         return '<span class="chip">' + esc(p.name) + answered + '</span>';
       })
-      .join('') || '<p class="muted">No participants yet.</p>';
+      .join('') || '<p class="muted">Noch keine Teilnehmenden.</p>';
   }
   const hostExplanation = $('hostExplanation');
   if (hostExplanation) {
     hostExplanation.classList.toggle('hidden', !summary.revealed);
     hostExplanation.innerHTML = summary.revealed
-      ? '<b>Correct answer: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'No explanation added.')
+      ? '<b>Richtige Antwort: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'Keine Erklärung verfügbar.')
       : '';
   }
 }
@@ -515,7 +515,7 @@ function renderHost(summary, q) {
 function renderPlayer(summary, q) {
   if (summary.quizEnded) {
     const score = summary.scores?.[socket.id] || 0;
-    const winner = summary.winner;
+    const Gewinner = summary.Gewinner;
     const leaderboardHtml = summary.leaderboard
       .map((player, index) => {
         const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏅';
@@ -537,13 +537,13 @@ function renderPlayer(summary, q) {
         let cardBorder = "2px solid #34a853";
 
         if (playerResponseIndex === undefined) {
-          playerFeedbackHtml = '<p style="color: #7f8c8d; font-weight: bold; margin: 8px 0 0 0;">⚠️ You didn\'t submit an answer.</p>';
+          playerFeedbackHtml = '<p style="color: #7f8c8d; font-weight: bold; margin: 8px 0 0 0;">⚠️ Du hast keine Antwort abgegeben.</p>';
           cardBackground = "#fdfefe";
           cardBorder = "1px solid #bdc3c7";
         } else if (isCorrect) {
-          playerFeedbackHtml = '<p style="color: #137333; font-weight: bold; margin: 8px 0 0 0;">🎯 Correct! You selected: <span style="background: #e6f4ea; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
+          playerFeedbackHtml = '<p style="color: #137333; font-weight: bold; margin: 8px 0 0 0;">🎯 Richtig! Du hast ausgewählt: <span style="background: #e6f4ea; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
         } else {
-          playerFeedbackHtml = '<p style="color: #c5221f; font-weight: bold; margin: 8px 0 0 0;">❌ Incorrect! You selected: <span style="background: #fce8e6; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
+          playerFeedbackHtml = '<p style="color: #c5221f; font-weight: bold; margin: 8px 0 0 0;">❌ Falsch! Du hast ausgewählt: <span style="background: #fce8e6; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
           cardBackground = "#fffbfb";
           cardBorder = "2px solid #ea4335";
         }
@@ -561,38 +561,38 @@ function renderPlayer(summary, q) {
         }).join('');
 
         return '<div style="border: ' + cardBorder + '; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: ' + cardBackground + '; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">' +
-          '<h4 style="margin: 0 0 10px 0; color: #333; text-align: left;"><b>Q' + (index + 1) + ':</b> ' + esc(questionObj.question) + '</h4>' +
+          '<h4 style="margin: 0 0 10px 0; color: #333; text-align: left;"><b>Frage ' + (index + 1) + ':</b> ' + esc(questionObj.question) + '</h4>' +
           '<div style="margin-bottom: 12px;">' + optionsBreakdown + '</div>' +
           playerFeedbackHtml +
           '<div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #ddd; font-size: 0.95rem; color: #555;">' +
-          '<strong>💡 Explanation:</strong> ' + esc(questionObj.explanation || 'No explanation available.') +
+          '<strong>💡 Erklärung:</strong> ' + esc(questionObj.explanation || 'Keine Erklärung verfügbar.') +
           '</div>' +
           '</div>';
       })
       .join('');
 
     const playerRoom = $('playerRoom');
-    if (playerRoom) playerRoom.textContent = 'Room ' + summary.roomId;
+    if (playerRoom) playerRoom.textContent = 'Raum ' + summary.roomId;
     const playerQuestion = $('playerQuestion');
-    if (playerQuestion) playerQuestion.innerHTML = '🎉 Quiz Completed!';
+    if (playerQuestion) playerQuestion.innerHTML = '🎉 Quiz abgeschlossen!';
     const playerOptions = $('playerOptions');
     if (playerOptions) {
       playerOptions.innerHTML = '<div style="text-align:center; padding:20px;">' +
-        '<h2>🏆 Winner</h2>' +
-        '<h1 style="color:gold; margin: 5px 0 15px 0;">' + (winner ? esc(winner.name) : 'No Winner') + '</h1>' +
-        '<h2>' + (winner ? winner.score : 0) + '/' + summary.totalQuestions + '</h2>' +
+        '<h2>🏆 Gewinner</h2>' +
+        '<h1 style="color:gold; margin: 5px 0 15px 0;">' + (Gewinner ? esc(Gewinner.name) : '	Kein Gewinner') + '</h1>' +
+        '<h2>' + (Gewinner ? Gewinner.score : 0) + '/' + summary.totalQuestions + '</h2>' +
         '<hr style="margin:20px 0; border: 0; border-top: 1px solid #eee;">' +
-        '<h2>Your Score</h2>' +
+        '<h2>Dein Ergebnis</h2>' +
         '<h1 style="font-size:64px; color:#0078d4; margin:15px 0;">' + score + '/' + summary.totalQuestions + '</h1>' +
-        '<h2>📊 Final Leaderboard</h2>' +
+        '<h2>📊 Endrangliste</h2>' +
         '<div style="text-align:left; max-width:500px; margin: 15px auto; background: #fafafa; padding: 15px; border-radius: 12px; border: 1px solid #eee;">' +
         leaderboardHtml +
         '</div>' +
         '<br>' +
-        '<button id="showAnswersBtn" class="btn-primary" style="margin-bottom: 10px;">📖 Review Answers</button>' +
-        '<button id="retakeQuizBtn" class="secondary">Retake Quiz</button>' +
+        '<button id="showAnswersBtn" class="btn-primary" style="margin-bottom: 10px;">📖 Antworten überprüfen</button>' +
+        '<button id="retakeQuizBtn" class="secondary">Quiz wiederholen</button>' +
         '<div id="detailed-reviews-container" style="margin-top: 30px; display: none;">' +
-        '<h2 style="margin-bottom: 20px; text-align: left;">✅ Detailed Answer Review</h2>' +
+        '<h2 style="margin-bottom: 20px; text-align: left;">✅ Detaillierte Antwortübersicht</h2>' +
         '<div style="max-height: 600px; overflow-y: auto; padding-right: 5px;">' + detailedReviewCardsHtml + '</div>' +
         '</div>' +
         '</div>';
@@ -629,16 +629,16 @@ function renderPlayer(summary, q) {
   }
 
   const playerRoom = $('playerRoom');
-  if (playerRoom) playerRoom.textContent = 'Room ' + summary.roomId + ' • Question ' + (summary.currentIndex + 1) + '/' + summary.totalQuestions;
+  if (playerRoom) playerRoom.textContent = 'Raum ' + summary.roomId + ' • Frage ' + (summary.currentIndex + 1) + '/' + summary.totalQuestions;
   const playerQuestion = $('playerQuestion');
-  if (playerQuestion) playerQuestion.textContent = summary.started ? q.question : 'Waiting for host to start...';
+  if (playerQuestion) playerQuestion.textContent = summary.started ? q.question : 'Warten auf den Start durch den Host...';
 
   if (!summary.started) {
     const playerOptions = $('playerOptions');
     if (playerOptions) {
       playerOptions.innerHTML = '<div style="text-align:center; padding: 40px 10px;">' +
-        '<h3>Status: In Lobby ☕</h3>' +
-        '<p>You have successfully connected! Wait for the host to click Start.</p>' +
+        '<h3>Status: In der Lobby ☕</h3>' +
+        '<p>Du bist erfolgreich verbunden! Warte, bis der Host das Quiz startet.</p>' +
         '</div>';
     }
     const playerExplanation = $('playerExplanation');
@@ -684,17 +684,17 @@ function renderPlayer(summary, q) {
   if (playerExplanation) {
     playerExplanation.classList.toggle('hidden', !summary.revealed);
     playerExplanation.innerHTML = summary.revealed
-      ? '<b>Correct answer: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'No explanation added.')
+      ? '<b>Richtige Antwort: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'Keine Erklärung verfügbar.')
       : '';
   }
 }
 
 function renderQuestionManager() {
   const badge = $('questionCountBadge');
-  if (badge) badge.textContent = hostQuestions.length + ' question' + (hostQuestions.length === 1 ? '' : 's');
+  if (badge) badge.textContent = hostQuestions.length + (hostQuestions.length === 1 ? ' Frage' : ' Fragen');
   if (!hostQuestions.length) {
     const questionList = $('questionList');
-    if (questionList) questionList.innerHTML = '<div class="empty-list">No questions yet. Add your first question using the form above.</div>';
+    if (questionList) questionList.innerHTML = '<div class="empty-list">Noch keine Fragen vorhanden. Füge oben deine erste Frage hinzu.</div>';
     return;
   }
   const questionList = $('questionList');
@@ -706,14 +706,14 @@ function renderQuestionManager() {
           '<div class="question-number">' + (i + 1) + '</div>' +
           '<div>' +
           '<h4>' + esc(q.question) + '</h4>' +
-          '<p>Correct: <b>' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b></p>' +
+          '<p>Richtig: <b>' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b></p>' +
           '</div>' +
           '</div>' +
           '<div class="question-actions">' +
           '<button class="tiny secondary" onclick="moveQuestion(' + i + ', -1)">↑</button>' +
           '<button class="tiny secondary" onclick="moveQuestion(' + i + ', 1)">↓</button>' +
-          '<button class="tiny" onclick="editQuestion(' + i + ')">Edit</button>' +
-          '<button class="tiny danger" onclick="deleteQuestion(' + i + ')">Delete</button>' +
+          '<button class="tiny" onclick="editQuestion(' + i + ')">Bearbeiten</button>' +
+          '<button class="tiny danger" onclick="deleteQuestion(' + i + ')">Löschen</button>' +
           '</div>' +
           '</div>';
       })
@@ -731,8 +731,8 @@ window.editQuestion = function (index) {
   if ($('qmAnswer')) $('qmAnswer').value = String(q.answer);
   if ($('qmExplanation')) $('qmExplanation').value = q.explanation || '';
   editingIndex = index;
-  if ($('saveQuestion')) $('saveQuestion').textContent = 'Update Question';
-  setStatus('Editing question ' + (index + 1), 'success-text');
+  if ($('saveQuestion')) $('saveQuestion').textContent = 'Frage aktualisieren';
+  setStatus('Frage bearbeiten: ' + (index + 1), 'success-text');
   const card = document.querySelector('.manager-card');
   if (card) {
     card.scrollIntoView({
@@ -744,7 +744,7 @@ window.editQuestion = function (index) {
 
 window.deleteQuestion = function (index) {
   if (hostQuestions.length === 1) {
-    setStatus('At least one question is required.', 'error-text');
+    setStatus('Mindestens eine Frage ist erforderlich.', 'error-text');
     return;
   }
   hostQuestions.splice(index, 1);
