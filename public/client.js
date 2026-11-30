@@ -515,7 +515,7 @@ function renderHost(summary, q) {
 function renderPlayer(summary, q) {
   if (summary.quizEnded) {
     const score = summary.scores?.[socket.id] || 0;
-    const Gewinner = summary.Gewinner;
+    const Gewinner = summary.winner;
     const leaderboardHtml = summary.leaderboard
       .map((player, index) => {
         const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏅';
