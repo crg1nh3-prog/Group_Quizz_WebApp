@@ -37,17 +37,6 @@ const defaultQuestions = [
   explanation: 'Traditionelle KI klassifiziert häufig Informationen oder trifft Vorhersagen. Generative KI kann neue Inhalte wie Texte, Bilder, Code und Audio erstellen.'
 },
 {
-  question: 'Welche Aussage beschreibt das Verhältnis zwischen KI und maschinellem Lernen (ML) am besten?',
-  options: [
-    'KI und ML sind genau dasselbe',
-    'KI ist ein Teilbereich von ML',
-    'ML ist ein Teilbereich der KI',
-    'KI und ML haben nichts miteinander zu tun'
-  ],
-  answer: 2,
-  explanation: 'Maschinelles Lernen ist ein Teilbereich der künstlichen Intelligenz. KI ist das übergeordnete Gebiet, während ML ein Ansatz ist, der es Systemen ermöglicht, aus Daten zu lernen.'
-},
-{
   question: 'Welcher Prompt führt wahrscheinlich zum besten Ergebnis?',
   options: [
     'Schreibe eine E-Mail mit gutem Inhalt',
