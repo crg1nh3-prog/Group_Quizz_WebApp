@@ -25,74 +25,74 @@ app.use(express.static('public'));
 app.get('/health', (_, res) => res.send('OK'));
 
 const defaultQuestions = [
-  {
-    question: 'What is the main difference between Generative AI and Traditional AI?',
-    options: [
-      'Traditional AI uses machine learning, Generative AI does not',
-      'Traditional AI needs data, Generative AI does not',
-      'Traditional AI predicts, while Generative AI creates new content',
-      'Traditional AI only works offline'
-    ],
-    answer: 2,
-    explanation: 'Traditional AI commonly analyzes data, identifies patterns, classifies information, or makes predictions. Generative AI can create new content such as text, images, code, audio, and presentations.'
-  },
-  {
-    question: 'Which of the following are Generative AI tools?',
-    options: [
-      'ChatGPT only',
-      'ChatGPT and NotebookLM',
-      'ChatGPT, NotebookLM and GitHub Copilot',
-      'ChatGPT and Google Search'
-    ],
-    answer: 2,
-    explanation: 'ChatGPT, NotebookLM, and GitHub Copilot are all examples of Generative AI tools designed to generate content, assist users, or provide intelligent recommendations.'
-  },
 {
-  question: 'Which statement best describes the relationship between AI and Machine Learning (ML)?',
+  question: 'Was ist der Hauptunterschied zwischen generativer KI und traditioneller KI?',
   options: [
-    'AI and ML are exactly the same thing',
-    'AI is a part of ML',
-    'ML is a part of AI',
-    'AI and ML are completely unrelated'
+    'Traditionelle KI verwendet maschinelles Lernen, generative KI nicht',
+    'Traditionelle KI benötigt Daten, generative KI nicht',
+    'Traditionelle KI trifft häufig Vorhersagen oder klassifiziert Daten, während generative KI neue Inhalte erstellt',
+    'Traditionelle KI funktioniert nur offline'
   ],
   answer: 2,
-  explanation: 'Machine Learning is a subset of Artificial Intelligence. AI is the broader field, while ML is one approach that enables systems to learn from data.'
+  explanation: 'Traditionelle KI klassifiziert häufig Informationen oder trifft Vorhersagen. Generative KI kann neue Inhalte wie Texte, Bilder, Code und Audio erstellen.'
 },
-  {
-    question: 'What is an AI hallucination?',
-    options: [
-      'AI stops working unexpectedly',
-      'AI learns without data',
-      'AI generates information that sounds correct but is actually false',
-      'AI refuses to answer questions'
-    ],
-    answer: 2,
-    explanation: 'An AI hallucination occurs when an AI system produces incorrect or unsupported information that may sound convincing.'
-  },
-  {
-    question: 'Which task would benefit MOST from Generative AI?',
-    options: [
-      'Calculating monthly salary, and giving a list of how to spend it',
-      'Generating a first draft of a project presentation',
-      'Measuring room temperature',
-      'Asking manager for a hike'
-    ],
-    answer: 1,
-    explanation: 'Generative AI is useful for creating a first draft of presentation content, including an outline, slide titles, key points, and speaker notes.'
-  },
-  {
-    question: 'Which statement is TRUE?',
-    options: [
-      'AI is always correct',
-      'AI can hallucinate and generate incorrect information and it needs to be verified by humans',
-      'AI eliminates the need for critical thinking',
-      'AI understands information exactly like humans'
-    ],
-    answer: 1,
-    explanation: 'AI-generated output should be reviewed and verified, especially when it contains important business, technical, legal, financial, or safety-related information.'
-  },
 {
-  question: 'What is the full form of GPT?',
+  question: 'Welche Aussage beschreibt das Verhältnis zwischen KI und maschinellem Lernen (ML) am besten?',
+  options: [
+    'KI und ML sind genau dasselbe',
+    'KI ist ein Teilbereich von ML',
+    'ML ist ein Teilbereich der KI',
+    'KI und ML haben nichts miteinander zu tun'
+  ],
+  answer: 2,
+  explanation: 'Maschinelles Lernen ist ein Teilbereich der künstlichen Intelligenz. KI ist das übergeordnete Gebiet, während ML ein Ansatz ist, der es Systemen ermöglicht, aus Daten zu lernen.'
+},
+{
+  question: 'Welcher Prompt führt wahrscheinlich zum besten Ergebnis?',
+  options: [
+    'Schreibe eine E-Mail mit gutem Inhalt',
+    'Hilf mir damit',
+    'Erstelle eine professionelle E-Mail, um Führungskräfte zu einem KI-Workshop am nächsten Freitag um 10 Uhr einzuladen',
+    'Generiere einen Text'
+  ],
+  answer: 2,
+  explanation: 'Ein klarer Prompt beschreibt die Aufgabe, die Zielgruppe, den Ton und relevante Details. Das hilft der KI, eine nützlichere Antwort zu erstellen und Missverständnisse zu reduzieren.'
+},
+{
+  question: 'Welche Aussage über KI ist RICHTIG?',
+  options: [
+    'KI liegt immer richtig',
+    'KI kann halluzinieren und Informationen erzeugen, die korrekt klingen, aber falsch sind. Deshalb sollten Menschen ihre Ergebnisse überprüfen',
+    'KI macht kritisches Denken überflüssig',
+    'KI versteht Informationen genauso wie Menschen'
+  ],
+  answer: 1,
+  explanation: 'Eine KI-Halluzination ist eine falsche oder unbelegte Information, die überzeugend klingen kann. Wichtige KI-generierte Informationen sollten überprüft werden.'
+},
+{
+  question: 'Welche Maßnahme macht KI-Ergebnisse zuverlässiger?',
+  options: [
+    'Relevanten Kontext angeben und das Ergebnis überprüfen',
+    'Weniger Wörter verwenden',
+    'Keine Fragen stellen',
+    'Alles in Großbuchstaben schreiben'
+  ],
+  answer: 0,
+  explanation: 'Relevanter Kontext hilft der KI, die Aufgabe zu verstehen. Eine Überprüfung durch Menschen bleibt notwendig, da KI falsche oder unbelegte Informationen erzeugen kann.'
+},
+{
+  question: 'Sie müssen eine Excel-Datei mit 50.000 Zeilen analysieren und Trends und Ausreißer direkt in der Arbeitsmappe erkennen. Welches KI-Tool ist dafür in Excel vorgesehen?',
+  options: [
+    'ChatGPT',
+    'Gemini',
+    'Copilot',
+    'Perplexity'
+  ],
+  answer: 2,
+  explanation: 'Copilot ist in Excel integriert und kann bei der Datenanalyse helfen, Trends erkennen und Erkenntnisse aus der Arbeitsmappe liefern. Eine Microsoft-365-Copilot-Lizenz bietet Zugriff auf Copilot in unterstützten Microsoft-365-Apps, abhängig von der Verfügbarkeit und den Einstellungen Ihrer Organisation.'
+},
+{
+  question: 'Wofür steht die Abkürzung GPT?',
   options: [
     'Generative Pre-trained Transformer',
     'General Processing Technology',
@@ -100,63 +100,8 @@ const defaultQuestions = [
     'General Pre-trained Transformer'
   ],
   answer: 0,
-  explanation: 'GPT stands for Generative Pre-trained Transformer. It refers to a type of AI model trained on large amounts of data to understand and generate content.'
+  explanation: 'GPT steht für Generative Pre-trained Transformer. Es handelt sich um eine Art von KI-Modell, das darauf trainiert wurde, Inhalte zu erzeugen.'
 },
-  {
-    question: 'Which use case is MOST suitable for Copilot?',
-    options: [
-      'Finding the latest AI research papers with citations',
-      'Generating code suggestions inside Visual Studio',
-      'Creating a presentation from an existing Word document',
-      'Generating AI images from text prompts'
-    ],
-    answer: 2,
-    explanation: 'Copilot is tightly integrated with Microsoft 365 and can create PowerPoint presentations from Word documents and other Microsoft 365 content.'
-  },
-  {
-    question: 'Why do detailed prompts often perform better?',
-    options: [
-      'They reduce confusion',
-      'They increase internet speed',
-      'They reduce AI processing power',
-      'They guarantee perfect answers'
-    ],
-    answer: 0,
-    explanation: 'Detailed prompts reduce ambiguity by giving the AI clearer instructions, context, constraints, audience information, and an expected output format.'
-  },
-  {
-    question: 'Which industry benefits from AI?',
-    options: [
-      'All Manufacturing',
-      'All Healthcare',
-      'All Finance',
-      'All of the above'
-    ],
-    answer: 3,
-    explanation: 'Manufacturing, healthcare, and finance can all benefit from appropriate AI applications. The value depends on the specific problem, available data, controls, and implementation.'
-  },
-  {
-    question: 'Your manager asks for a 10-slide presentation tomorrow. What should AI help you with first?',
-    options: [
-      'Creating the first draft',
-      'Making final decisions',
-      'Approving the presentation',
-      'Presenting to customers'
-    ],
-    answer: 0,
-    explanation: 'AI can quickly help create the first draft, structure the presentation, suggest slide titles, and generate initial content. A person should review and finalize it.'
-  },
-  {
-    question: 'Which action makes AI output MOST reliable?',
-    options: [
-      'Giving more context and verifying the result',
-      'Using fewer words',
-      'Avoiding questions',
-      'Typing in all capital letters'
-    ],
-    answer: 0,
-    explanation: 'Relevant context helps the AI understand the task. Human verification is still necessary because detailed prompts do not guarantee that every answer will be correct.'
-  },
 ];
 
 const rooms = new Map();
