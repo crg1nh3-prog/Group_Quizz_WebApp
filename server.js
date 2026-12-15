@@ -101,7 +101,7 @@ const defaultQuestions = [
   ],
   answer: 2,
   explanation: 'Agentic AI can plan, make decisions, and use tools to execute multi-step tasks toward a goal. The other examples can be handled by standard Generative AI without agentic capabilities.'
-}
+},
   {
     question: 'What is the relationship between AI, Machine Learning, and Deep Learning?',
     options: [
