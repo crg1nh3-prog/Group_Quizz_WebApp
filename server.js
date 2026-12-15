@@ -25,8 +25,6 @@ app.use(express.static('public'));
 app.get('/health', (_, res) => res.send('OK'));
 
 const defaultQuestions = [
-const questions = [
-const questions = [
   {
   question: 'Which statement about AI is most accurate?',
   options: [
