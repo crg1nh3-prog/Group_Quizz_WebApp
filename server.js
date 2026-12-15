@@ -25,83 +25,140 @@ app.use(express.static('public'));
 app.get('/health', (_, res) => res.send('OK'));
 
 const defaultQuestions = [
-{
-  question: 'Was ist der Hauptunterschied zwischen generativer KI und traditioneller KI?',
+const questions = [
+const questions = [
+  {
+  question: 'Which statement about AI is most accurate?',
   options: [
-    'Traditionelle KI verwendet maschinelles Lernen, generative KI nicht',
-    'Traditionelle KI benötigt Daten, generative KI nicht',
-    'Traditionelle KI trifft häufig Vorhersagen oder klassifiziert Daten, während generative KI neue Inhalte erstellt',
-    'Traditionelle KI funktioniert nur offline'
+    'AI understands everything exactly like humans',
+    'AI always makes unbiased decisions',
+    'AI can recognize patterns but does not necessarily understand them like humans',
+    'AI can only perform tasks it has seen before'
   ],
   answer: 2,
-  explanation: 'Traditionelle KI klassifiziert häufig Informationen oder trifft Vorhersagen. Generative KI kann neue Inhalte wie Texte, Bilder, Code und Audio erstellen.'
+  explanation: 'AI can identify patterns, generate responses, and make predictions. However, this does not mean it understands information or reasons exactly like a human.'
 },
-{
-  question: 'Welche Aussage beschreibt das Verhältnis zwischen KI und maschinellem Lernen (ML) am besten?',
+  {
+    question: 'What makes an AI agent different from a standard chatbot?',
+    options: [
+      'It generates longer responses',
+      'It can plan and take actions toward a goal using tools',
+      'It always works without human supervision',
+      'It provides faster answers'
+    ],
+    answer: 1,
+    explanation: 'AI agents can work toward goals by planning steps, using tools, taking actions, and checking results. Unlike a basic chatbot that mainly responds to questions, an AI agent can perform multi-step tasks.'
+  },
+  {
+    question: 'Which sequence best describes how an AI agent works?',
+    options: [
+      'Search → Copy → Paste → Finish',
+      'Goal → Plan → Act → Check',
+      'Ask → Wait → Repeat → Stop',
+      'Input → Store → Delete → Exit'
+    ],
+    answer: 1,
+    explanation: 'An AI agent typically receives a goal, plans the necessary steps, performs actions using available tools, and checks the results. It may repeat these steps until the goal is achieved.'
+  },
+  {
+    question: 'Which option correctly matches AI, Generative AI, and Non-AI examples?',
+    options: [
+      'AI: Netflix Recommendations | GenAI: Claude | Non-AI: Basic Calculator',
+      'AI: Claude | GenAI: Netflix Recommendations | Non-AI: ChatGPT',
+      'AI: Copilot | GenAI: Google Maps Navigation | Non-AI: Claude',
+      'AI: ChatGPT | GenAI: Google Gemini | Non-AI: Netflix Recommendations'
+    ],
+    answer: 0,
+    explanation: 'Netflix uses AI to recommend content based on user preferences. Claude is a Generative AI tool that creates content such as text. A basic calculator follows predefined mathematical rules without AI. Generative AI is also a subset of AI.'
+  },
+  {
+  question: 'What is the key difference between Automation and AI?',
   options: [
-    'KI und ML sind genau dasselbe',
-    'KI ist ein Teilbereich von ML',
-    'ML ist ein Teilbereich der KI',
-    'KI und ML haben nichts miteinander zu tun'
-  ],
-  answer: 2,
-  explanation: 'Maschinelles Lernen ist ein Teilbereich der künstlichen Intelligenz. KI ist das übergeordnete Gebiet, während ML ein Ansatz ist, der es Systemen ermöglicht, aus Daten zu lernen.'
-},
-{
-  question: 'Welcher Prompt führt wahrscheinlich zum besten Ergebnis?',
-  options: [
-    'Schreibe eine E-Mail mit gutem Inhalt',
-    'Hilf mir damit',
-    'Erstelle eine professionelle E-Mail, um Führungskräfte zu einem KI-Workshop am nächsten Freitag um 10 Uhr einzuladen',
-    'Generiere einen Text'
-  ],
-  answer: 2,
-  explanation: 'Ein klarer Prompt beschreibt die Aufgabe, die Zielgruppe, den Ton und relevante Details. Das hilft der KI, eine nützlichere Antwort zu erstellen und Missverständnisse zu reduzieren.'
-},
-{
-  question: 'Welche Aussage über KI ist RICHTIG?',
-  options: [
-    'KI liegt immer richtig',
-    'KI kann halluzinieren und Informationen erzeugen, die korrekt klingen, aber falsch sind. Deshalb sollten Menschen ihre Ergebnisse überprüfen',
-    'KI macht kritisches Denken überflüssig',
-    'KI versteht Informationen genauso wie Menschen'
+    'Automation learns from data, while AI follows fixed rules',
+    'Automation follows predefined rules, while AI can learn patterns and make predictions',
+    'Automation requires human intervention, while AI works independently',
+    'Automation is used for repetitive tasks, while AI cannot automate tasks'
   ],
   answer: 1,
-  explanation: 'Eine KI-Halluzination ist eine falsche oder unbelegte Information, die überzeugend klingen kann. Wichtige KI-generierte Informationen sollten überprüft werden.'
+  explanation: 'Traditional automation follows predefined rules to perform tasks, such as sending scheduled emails. AI can learn patterns from data, make predictions, and handle complex tasks. AI can also be combined with automation.'
 },
-{
-  question: 'Welche Maßnahme macht KI-Ergebnisse zuverlässiger?',
+  {
+    question: 'An AI confidently provides a fake research citation. What is this called?',
+    options: [
+      'Overfitting',
+      'Hallucination',
+      'Fine-tuning',
+      'Tokenization'
+    ],
+    answer: 1,
+    explanation: 'AI hallucination occurs when an AI generates incorrect or fabricated information that appears convincing. This can include fake references, incorrect facts, or invented details.'
+  },
+ {
+  question: 'Which of these tasks requires agentic AI capabilities?',
   options: [
-    'Relevanten Kontext angeben und das Ergebnis überprüfen',
-    'Weniger Wörter verwenden',
-    'Keine Fragen stellen',
-    'Alles in Großbuchstaben schreiben'
-  ],
-  answer: 0,
-  explanation: 'Relevanter Kontext hilft der KI, die Aufgabe zu verstehen. Eine Überprüfung durch Menschen bleibt notwendig, da KI falsche oder unbelegte Informationen erzeugen kann.'
-},
-{
-  question: 'Sie müssen eine Excel-Datei mit 50.000 Zeilen analysieren und Trends und Ausreißer direkt in der Arbeitsmappe erkennen. Welches KI-Tool ist dafür in Excel vorgesehen?',
-  options: [
-    'ChatGPT',
-    'Gemini',
-    'Copilot',
-    'Perplexity'
+    'Generating an image from a prompt',
+    'Summarizing a document',
+    'Planning and executing a multi-step workflow using tools',
+    'Translating text into German'
   ],
   answer: 2,
-  explanation: 'Copilot ist in Excel integriert und kann bei der Datenanalyse helfen, Trends erkennen und Erkenntnisse aus der Arbeitsmappe liefern. Eine Microsoft-365-Copilot-Lizenz bietet Zugriff auf Copilot in unterstützten Microsoft-365-Apps, abhängig von der Verfügbarkeit und den Einstellungen Ihrer Organisation.'
-},
-{
-  question: 'Wofür steht die Abkürzung GPT?',
-  options: [
-    'Generative Pre-trained Transformer',
-    'General Processing Technology',
-    'Generative Predictive Technology',
-    'General Pre-trained Transformer'
-  ],
-  answer: 0,
-  explanation: 'GPT steht für Generative Pre-trained Transformer. Es handelt sich um eine Art von KI-Modell, das darauf trainiert wurde, Inhalte zu erzeugen.'
-},
+  explanation: 'Agentic AI can plan, make decisions, and use tools to execute multi-step tasks toward a goal. The other examples can be handled by standard Generative AI without agentic capabilities.'
+}
+  {
+    question: 'What is the relationship between AI, Machine Learning, and Deep Learning?',
+    options: [
+      'All three are independent technologies',
+      'AI is a subset of Machine Learning',
+      'Deep Learning is a subset of Machine Learning, which is a subset of AI',
+      'Machine Learning and Deep Learning are identical'
+    ],
+    answer: 2,
+    explanation: 'AI is the broad field of creating intelligent systems. Machine Learning is a subset of AI, and Deep Learning is a subset of Machine Learning that uses multi-layered neural networks.'
+  },
+  {
+    question: 'What does LLM stand for?',
+    options: [
+      'Large Learning Machine',
+      'Logical Language Model',
+      'Large Language Model',
+      'Language Learning Mechanism'
+    ],
+    answer: 2,
+    explanation: 'LLM stands for Large Language Model. It is an AI model trained on large amounts of data to understand and generate human-like text.'
+  },
+  {
+    question: 'How does a Large Language Model (LLM) generate text?',
+    options: [
+      'By retrieving complete sentences from a database',
+      'By predicting the next token based on context',
+      'By understanding information exactly like humans',
+      'By searching the internet for every response'
+    ],
+    answer: 1,
+    explanation: 'LLMs generate text by predicting the next token based on the context and patterns learned during training. Tokens can be words, parts of words, or other text units.'
+  },
+  {
+    question: 'What is the primary role of training data in Machine Learning?',
+    options: [
+      'To help models learn patterns and relationships',
+      'To guarantee 100% accurate predictions',
+      'To eliminate the need for algorithms',
+      'To store the final answers to every question'
+    ],
+    answer: 0,
+    explanation: 'Training data helps Machine Learning models identify patterns and relationships. These learned patterns allow models to make predictions or decisions when presented with new data.'
+  },
+  {
+    question: 'What is the main purpose of prompt engineering?',
+    options: [
+      'To train an AI model from scratch',
+      'To design better instructions for useful AI responses',
+      'To increase internet speed',
+      'To eliminate the need for human verification'
+    ],
+    answer: 1,
+    explanation: 'Prompt engineering involves creating clear and structured instructions to guide AI toward more relevant and useful responses. Providing context, constraints, and an expected output format can improve results.'
+  }
 ];
 
 const rooms = new Map();
