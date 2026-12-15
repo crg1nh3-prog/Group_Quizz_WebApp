@@ -59,7 +59,7 @@ socket.on('connect_error', (err) => {
   console.error('Connection error:', err);
   const errEl = $('joinError');
   if (errEl) {
-    errEl.textContent = '🔌 Verbindung zum Server wird hergestellt... (Bitte warte ungefähr 45 Sekunden, bis Render gestartet ist.)';
+    errEl.textContent = '🔌 Connecting to server... (Please wait ~45s for Render to wake up)';
   }
 });
 
@@ -116,7 +116,7 @@ function cleanForm() {
   if ($('qmAnswer')) $('qmAnswer').value = '0';
   if ($('qmExplanation')) $('qmExplanation').value = '';
   editingIndex = null;
-  if ($('saveQuestion')) $('saveQuestion').textContent = 'Frage hinzufügen';
+  if ($('saveQuestion')) $('saveQuestion').textContent = 'Add Question';
   setStatus('');
 }
 
@@ -132,15 +132,15 @@ function getFormQuestion() {
   const explanation = $('qmExplanation') ? $('qmExplanation').value.trim() : '';
 
   if (!question) {
-    setStatus('Bitte gib eine Frage ein.', 'error-text');
+    setStatus('Please enter a question.', 'error-text');
     return null;
   }
   if (options.length < 2) {
-    setStatus('Bitte gib mindestens zwei Antwortmöglichkeiten ein.', 'error-text');
+    setStatus('Please enter at least two options.', 'error-text');
     return null;
   }
   if (answer < 0 || answer >= options.length) {
-    setStatus('Die richtige Antwort muss einer vorhandenen Antwortmöglichkeit entsprechen.', 'error-text');
+    setStatus('Correct answer must match an available option.', 'error-text');
     return null;
   }
   return {
@@ -161,12 +161,12 @@ function syncQuestionsToServer() {
     res => {
       if (!res || !res.ok) {
         setStatus(
-          res?.error || 'Die Fragen konnten nicht gespeichert werden.',
+          res?.error || 'Unable to save questions.',
           'error-text'
         );
         return;
       }
-      setStatus('Die Fragen wurden erfolgreich gespeichert.', 'success-text');
+      setStatus('Questions saved successfully.', 'success-text');
       hostQuestions = res.summary.questions || hostQuestions;
       saveQuestionsLocally();
       renderQuestionManager();
@@ -181,7 +181,7 @@ if (hostBtn) {
   hostBtn.onclick = () => {
     if (!socket.connected) {
       socket.connect();
-      alert("🔌 Verbindung zum Server wird hergestellt... Bitte warte einige Sekunden und versuche es erneut! (Beim ersten Laden benötigt Render ungefähr 45 Sekunden zum Starten.)");
+      alert("🔌 Connecting to server... Please wait a few seconds and try clicking again! (Render takes ~45 seconds to spin up on first load)");
       return;
     }
     socket.emit('host:create', {}, async res => {
@@ -193,7 +193,7 @@ if (hostBtn) {
       history.replaceState(null, '', '/?room=' + roomId + '&role=host');
       show('lobby-screen');
 
-      if ($('roomPill')) $('roomPill').textContent = 'Raum ' + roomId;
+      if ($('roomPill')) $('roomPill').textContent = 'Room ' + roomId;
       if ($('lobby-room-code')) $('lobby-room-code').textContent = roomId;
       const qr = await fetch('/api/room/' + roomId + '/qr').then(r => r.json());
       if ($('lobby-qr-img')) $('lobby-qr-img').src = qr.dataUrl;
@@ -246,10 +246,10 @@ if (joinLobbyBtn) {
 }
 
 function joinPlayer(nameToRegister) {
-  const name = nameToRegister || 'Gast';
+  const name = nameToRegister || 'Guest';
   if (!socket.connected) {
     socket.connect();
-    alert("🔌 Verbindung zum Server wird hergestellt... Bitte warten.");
+    alert("🔌 Connecting to server... Please wait.");
     return;
   }
   socket.emit(
@@ -261,14 +261,14 @@ function joinPlayer(nameToRegister) {
     res => {
       if (!res || !res.ok) {
         const errEl = $('joinError');
-        if (errEl) errEl.textContent = res?.error || 'Der Beitritt zum Quiz ist fehlgeschlagen.';
+        if (errEl) errEl.textContent = res?.error || 'Unable to join quiz.';
         return;
       }
       sessionStorage.setItem('quiz_roomId', roomId);
       sessionStorage.setItem('quiz_role', 'player');
       sessionStorage.setItem('quiz_playerName', name);
       show('playerPanel');
-      if ($('roomPill')) $('roomPill').textContent = 'Raum ' + roomId;
+      if ($('roomPill')) $('roomPill').textContent = 'Room ' + roomId;
       render(res.summary);
     }
   );
@@ -282,7 +282,7 @@ if (roomId && role === 'player') {
   }
 } else if (roomId && role === 'host') {
   show('lobby-screen');
-  if ($('roomPill')) $('roomPill').textContent = 'Raum ' + roomId;
+  if ($('roomPill')) $('roomPill').textContent = 'Room ' + roomId;
   if ($('lobby-room-code')) $('lobby-room-code').textContent = roomId;
   if ($('host-controls')) $('host-controls').style.display = 'block';
   fetch('/api/room/' + roomId + '/qr').then(r => r.json()).then(qr => {
@@ -323,7 +323,7 @@ function showAllCorrectAnswers() {
   const questions = latest?.questions?.length > 0 ? latest.questions : hostQuestions;
   if (!questions || questions.length === 0) {
     if ($('hostOptions')) {
-      $('hostOptions').innerHTML = '<div class="explanation">Keine Fragen verfügbar.</div>';
+      $('hostOptions').innerHTML = '<div class="explanation">No questions available.</div>';
     }
     return;
   }
@@ -331,15 +331,15 @@ function showAllCorrectAnswers() {
     .map((question, index) => {
       const answerIndex = Number(question.answer);
       return '<div style="border:1px solid #ddd; padding:12px; margin-bottom:12px; border-radius:8px; background:#f8fff8;">' +
-        '<b>Frage ' + (index + 1) + ':</b> ' + esc(question.question) + '<br><br>' +
-        '✅ <b>Richtige Antwort:</b> ' + letter(answerIndex) + '. ' + esc(question.options[answerIndex]) + '<br><br>' +
-        '💡 ' + esc(question.explanation || 'Keine Erklärung verfügbar') +
+        '<b>Q' + (index + 1) + ':</b> ' + esc(question.question) + '<br><br>' +
+        '✅ <b>Correct Answer:</b> ' + letter(answerIndex) + '. ' + esc(question.options[answerIndex]) + '<br><br>' +
+        '💡 ' + esc(question.explanation || 'No explanation available') +
         '</div>';
     })
     .join('');
-  if ($('hostQuestion')) $('hostQuestion').textContent = '✅ Vollständige Lösungen';
+  if ($('hostQuestion')) $('hostQuestion').textContent = '✅ Complete Answer Key';
   if ($('hostOptions')) {
-    $('hostOptions').innerHTML = '<div><h3>Alle richtigen Antworten</h3>' + allAnswersHtml + '</div>';
+    $('hostOptions').innerHTML = '<div><h3>All Correct Answers</h3>' + allAnswersHtml + '</div>';
   }
   if ($('bars')) $('bars').innerHTML = '';
   if ($('hostExplanation')) {
@@ -411,7 +411,7 @@ function renderHost(summary, q) {
     if (lobbyPlayersList) {
       lobbyPlayersList.innerHTML = summary.participants
         .map(p => '<span class="player-badge">' + esc(p.name) + '</span>')
-        .join('') || '<p class="muted">Warten auf Teilnehmende... </p>';
+        .join('') || '<p class="muted">Waiting for participants... </p>';
     }
     return;
   }
@@ -419,10 +419,10 @@ function renderHost(summary, q) {
     const progress = $('progress');
     if (progress) progress.textContent = summary.totalQuestions + '/' + summary.totalQuestions;
     const hostQuestion = $('hostQuestion');
-    if (hostQuestion) hostQuestion.textContent = '🎉 Quiz abgeschlossen!';
+    if (hostQuestion) hostQuestion.textContent = '🎉 Quiz Completed!';
     const hostOptions = $('hostOptions');
     if (hostOptions) {
-      hostOptions.innerHTML = '<div class="explanation"><b>Das Quiz ist abgeschlossen.</b><br><br>Die Ergebnisse stehen unten. Klicke auf „Antwort anzeigen“, um die richtigen Antworten zu sehen.</div>';
+      hostOptions.innerHTML = '<div class="explanation"><b>The quiz is completed.</b><br><br>Scores are shown below. Click Show Answer to display correct answers.</div>';
     }
     const bars = $('bars');
     if (bars) bars.innerHTML = '';
@@ -434,7 +434,7 @@ function renderHost(summary, q) {
     const leaderboard = summary.leaderboard || [];
     const participants = $('participants');
     if (participants) {
-      participants.innerHTML = '<h3>🏆 Endrangliste</h3>' + (
+      participants.innerHTML = '<h3>🏆 Final Leaderboard</h3>' + (
         leaderboard.length > 0
           ? leaderboard
               .map((player, index) => {
@@ -445,7 +445,7 @@ function renderHost(summary, q) {
                   '</div>';
               })
               .join('')
-          : '<p class="muted">Keine Ergebnisse verfügbar.</p>'
+          : '<p class="muted">No scores available.</p>'
       );
     }
     return;
@@ -461,7 +461,7 @@ function renderHost(summary, q) {
   if (sidebarParticipantsList) {
     sidebarParticipantsList.innerHTML = summary.participants
       .map(p => '<span class="sidebar-name">' + esc(p.name) + '</span>')
-      .join('') || '<p class="muted" style="font-size:12px;">Noch niemand ist beigetreten</p>';
+      .join('') || '<p class="muted" style="font-size:12px;">No one joined yet</p>';
   }
   const hostOptions = $('hostOptions');
   if (hostOptions) {
@@ -501,13 +501,13 @@ function renderHost(summary, q) {
         const answered = summary.responses[p.id] !== undefined ? ' ✓' : '';
         return '<span class="chip">' + esc(p.name) + answered + '</span>';
       })
-      .join('') || '<p class="muted">Noch keine Teilnehmenden.</p>';
+      .join('') || '<p class="muted">No participants yet.</p>';
   }
   const hostExplanation = $('hostExplanation');
   if (hostExplanation) {
     hostExplanation.classList.toggle('hidden', !summary.revealed);
     hostExplanation.innerHTML = summary.revealed
-      ? '<b>Richtige Antwort: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'Keine Erklärung verfügbar.')
+      ? '<b>Correct answer: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'No explanation added.')
       : '';
   }
 }
@@ -515,7 +515,7 @@ function renderHost(summary, q) {
 function renderPlayer(summary, q) {
   if (summary.quizEnded) {
     const score = summary.scores?.[socket.id] || 0;
-    const Gewinner = summary.winner;
+    const winner = summary.winner;
     const leaderboardHtml = summary.leaderboard
       .map((player, index) => {
         const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏅';
@@ -537,13 +537,13 @@ function renderPlayer(summary, q) {
         let cardBorder = "2px solid #34a853";
 
         if (playerResponseIndex === undefined) {
-          playerFeedbackHtml = '<p style="color: #7f8c8d; font-weight: bold; margin: 8px 0 0 0;">⚠️ Du hast keine Antwort abgegeben.</p>';
+          playerFeedbackHtml = '<p style="color: #7f8c8d; font-weight: bold; margin: 8px 0 0 0;">⚠️ You didn\'t submit an answer.</p>';
           cardBackground = "#fdfefe";
           cardBorder = "1px solid #bdc3c7";
         } else if (isCorrect) {
-          playerFeedbackHtml = '<p style="color: #137333; font-weight: bold; margin: 8px 0 0 0;">🎯 Richtig! Du hast ausgewählt: <span style="background: #e6f4ea; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
+          playerFeedbackHtml = '<p style="color: #137333; font-weight: bold; margin: 8px 0 0 0;">🎯 Correct! You selected: <span style="background: #e6f4ea; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
         } else {
-          playerFeedbackHtml = '<p style="color: #c5221f; font-weight: bold; margin: 8px 0 0 0;">❌ Falsch! Du hast ausgewählt: <span style="background: #fce8e6; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
+          playerFeedbackHtml = '<p style="color: #c5221f; font-weight: bold; margin: 8px 0 0 0;">❌ Incorrect! You selected: <span style="background: #fce8e6; padding: 2px 8px; border-radius: 4px;">' + letter(playerResponseIndex) + '. ' + esc(questionObj.options[playerResponseIndex]) + '</span></p>';
           cardBackground = "#fffbfb";
           cardBorder = "2px solid #ea4335";
         }
@@ -561,38 +561,38 @@ function renderPlayer(summary, q) {
         }).join('');
 
         return '<div style="border: ' + cardBorder + '; padding: 16px; margin-bottom: 16px; border-radius: 12px; background: ' + cardBackground + '; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">' +
-          '<h4 style="margin: 0 0 10px 0; color: #333; text-align: left;"><b>Frage ' + (index + 1) + ':</b> ' + esc(questionObj.question) + '</h4>' +
+          '<h4 style="margin: 0 0 10px 0; color: #333; text-align: left;"><b>Q' + (index + 1) + ':</b> ' + esc(questionObj.question) + '</h4>' +
           '<div style="margin-bottom: 12px;">' + optionsBreakdown + '</div>' +
           playerFeedbackHtml +
           '<div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #ddd; font-size: 0.95rem; color: #555;">' +
-          '<strong>💡 Erklärung:</strong> ' + esc(questionObj.explanation || 'Keine Erklärung verfügbar.') +
+          '<strong>💡 Explanation:</strong> ' + esc(questionObj.explanation || 'No explanation available.') +
           '</div>' +
           '</div>';
       })
       .join('');
 
     const playerRoom = $('playerRoom');
-    if (playerRoom) playerRoom.textContent = 'Raum ' + summary.roomId;
+    if (playerRoom) playerRoom.textContent = 'Room ' + summary.roomId;
     const playerQuestion = $('playerQuestion');
-    if (playerQuestion) playerQuestion.innerHTML = '🎉 Quiz abgeschlossen!';
+    if (playerQuestion) playerQuestion.innerHTML = '🎉 Quiz Completed!';
     const playerOptions = $('playerOptions');
     if (playerOptions) {
       playerOptions.innerHTML = '<div style="text-align:center; padding:20px;">' +
-        '<h2>🏆 Gewinner</h2>' +
-        '<h1 style="color:gold; margin: 5px 0 15px 0;">' + (Gewinner ? esc(Gewinner.name) : '	Kein Gewinner') + '</h1>' +
-        '<h2>' + (Gewinner ? Gewinner.score : 0) + '/' + summary.totalQuestions + '</h2>' +
+        '<h2>🏆 Winner</h2>' +
+        '<h1 style="color:gold; margin: 5px 0 15px 0;">' + (winner ? esc(winner.name) : 'No Winner') + '</h1>' +
+        '<h2>' + (winner ? winner.score : 0) + '/' + summary.totalQuestions + '</h2>' +
         '<hr style="margin:20px 0; border: 0; border-top: 1px solid #eee;">' +
-        '<h2>Dein Ergebnis</h2>' +
+        '<h2>Your Score</h2>' +
         '<h1 style="font-size:64px; color:#0078d4; margin:15px 0;">' + score + '/' + summary.totalQuestions + '</h1>' +
-        '<h2>📊 Endrangliste</h2>' +
+        '<h2>📊 Final Leaderboard</h2>' +
         '<div style="text-align:left; max-width:500px; margin: 15px auto; background: #fafafa; padding: 15px; border-radius: 12px; border: 1px solid #eee;">' +
         leaderboardHtml +
         '</div>' +
         '<br>' +
-        '<button id="showAnswersBtn" class="btn-primary" style="margin-bottom: 10px;">📖 Antworten überprüfen</button>' +
-        '<button id="retakeQuizBtn" class="secondary">Quiz wiederholen</button>' +
+        '<button id="showAnswersBtn" class="btn-primary" style="margin-bottom: 10px;">📖 Review Answers</button>' +
+        '<button id="retakeQuizBtn" class="secondary">Retake Quiz</button>' +
         '<div id="detailed-reviews-container" style="margin-top: 30px; display: none;">' +
-        '<h2 style="margin-bottom: 20px; text-align: left;">✅ Detaillierte Antwortübersicht</h2>' +
+        '<h2 style="margin-bottom: 20px; text-align: left;">✅ Detailed Answer Review</h2>' +
         '<div style="max-height: 600px; overflow-y: auto; padding-right: 5px;">' + detailedReviewCardsHtml + '</div>' +
         '</div>' +
         '</div>';
@@ -629,16 +629,16 @@ function renderPlayer(summary, q) {
   }
 
   const playerRoom = $('playerRoom');
-  if (playerRoom) playerRoom.textContent = 'Raum ' + summary.roomId + ' • Frage ' + (summary.currentIndex + 1) + '/' + summary.totalQuestions;
+  if (playerRoom) playerRoom.textContent = 'Room ' + summary.roomId + ' • Question ' + (summary.currentIndex + 1) + '/' + summary.totalQuestions;
   const playerQuestion = $('playerQuestion');
-  if (playerQuestion) playerQuestion.textContent = summary.started ? q.question : 'Warten auf den Start durch den Host...';
+  if (playerQuestion) playerQuestion.textContent = summary.started ? q.question : 'Waiting for host to start...';
 
   if (!summary.started) {
     const playerOptions = $('playerOptions');
     if (playerOptions) {
       playerOptions.innerHTML = '<div style="text-align:center; padding: 40px 10px;">' +
-        '<h3>Status: In der Lobby ☕</h3>' +
-        '<p>Du bist erfolgreich verbunden! Warte, bis der Host das Quiz startet.</p>' +
+        '<h3>Status: In Lobby ☕</h3>' +
+        '<p>You have successfully connected! Wait for the host to click Start.</p>' +
         '</div>';
     }
     const playerExplanation = $('playerExplanation');
@@ -684,17 +684,17 @@ function renderPlayer(summary, q) {
   if (playerExplanation) {
     playerExplanation.classList.toggle('hidden', !summary.revealed);
     playerExplanation.innerHTML = summary.revealed
-      ? '<b>Richtige Antwort: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'Keine Erklärung verfügbar.')
+      ? '<b>Correct answer: ' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b><br />' + esc(q.explanation || 'No explanation added.')
       : '';
   }
 }
 
 function renderQuestionManager() {
   const badge = $('questionCountBadge');
-  if (badge) badge.textContent = hostQuestions.length + (hostQuestions.length === 1 ? ' Frage' : ' Fragen');
+  if (badge) badge.textContent = hostQuestions.length + ' question' + (hostQuestions.length === 1 ? '' : 's');
   if (!hostQuestions.length) {
     const questionList = $('questionList');
-    if (questionList) questionList.innerHTML = '<div class="empty-list">Noch keine Fragen vorhanden. Füge oben deine erste Frage hinzu.</div>';
+    if (questionList) questionList.innerHTML = '<div class="empty-list">No questions yet. Add your first question using the form above.</div>';
     return;
   }
   const questionList = $('questionList');
@@ -706,14 +706,14 @@ function renderQuestionManager() {
           '<div class="question-number">' + (i + 1) + '</div>' +
           '<div>' +
           '<h4>' + esc(q.question) + '</h4>' +
-          '<p>Richtig: <b>' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b></p>' +
+          '<p>Correct: <b>' + letter(q.answer) + '. ' + esc(q.options[q.answer]) + '</b></p>' +
           '</div>' +
           '</div>' +
           '<div class="question-actions">' +
           '<button class="tiny secondary" onclick="moveQuestion(' + i + ', -1)">↑</button>' +
           '<button class="tiny secondary" onclick="moveQuestion(' + i + ', 1)">↓</button>' +
-          '<button class="tiny" onclick="editQuestion(' + i + ')">Bearbeiten</button>' +
-          '<button class="tiny danger" onclick="deleteQuestion(' + i + ')">Löschen</button>' +
+          '<button class="tiny" onclick="editQuestion(' + i + ')">Edit</button>' +
+          '<button class="tiny danger" onclick="deleteQuestion(' + i + ')">Delete</button>' +
           '</div>' +
           '</div>';
       })
@@ -731,8 +731,8 @@ window.editQuestion = function (index) {
   if ($('qmAnswer')) $('qmAnswer').value = String(q.answer);
   if ($('qmExplanation')) $('qmExplanation').value = q.explanation || '';
   editingIndex = index;
-  if ($('saveQuestion')) $('saveQuestion').textContent = 'Frage aktualisieren';
-  setStatus('Frage bearbeiten: ' + (index + 1), 'success-text');
+  if ($('saveQuestion')) $('saveQuestion').textContent = 'Update Question';
+  setStatus('Editing question ' + (index + 1), 'success-text');
   const card = document.querySelector('.manager-card');
   if (card) {
     card.scrollIntoView({
@@ -744,7 +744,7 @@ window.editQuestion = function (index) {
 
 window.deleteQuestion = function (index) {
   if (hostQuestions.length === 1) {
-    setStatus('Mindestens eine Frage ist erforderlich.', 'error-text');
+    setStatus('At least one question is required.', 'error-text');
     return;
   }
   hostQuestions.splice(index, 1);
@@ -762,3 +762,482 @@ window.moveQuestion = function (index, direction) {
   saveQuestionsLocally();
   syncQuestionsToServer();
 };
+
+
+Index – html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Group Quiz Live</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Styling helper for dynamic elements */
+    .player-badge {
+      background-color: #e9ecef;
+      color: #495057;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      border: 1px solid #ced4da;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .lobby-link {
+      display: inline-block;
+      margin-top: 15px;
+      color: #0070f3;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1.1rem;
+      word-break: break-all;
+    }
+    .lobby-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Bosch Banner / Header -->
+    <header class="main-header">
+      <div>
+        <p class="eyebrow">Interactive Group Quiz</p>
+        <h1>Live QR Quiz</h1>
+        <p class="subtitle">Create quiz rooms, collect live answers, and reveal explanations.</p>
+      </div>
+      <div class="pill" id="roomPill">No room</div>
+    </header>
+
+    <!-- ==================== WELCOME HOME SCREEN ==================== -->
+    <main id="home" class="hero-card">
+      <div class="hero-content" style="text-align: center;">
+        <p class="eyebrow">Start here</p>
+        <h2>Run a live quiz from your laptop</h2>
+        <p>
+          Create a host room, show the QR code/link, and participants can join instantly from their devices!
+        </p>
+
+        <!-- Host Room Setup Button -->
+        <div style="margin-top: 25px;">
+          <button id="createRoomBtn" class="btn-primary" style="padding: 12px 28px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; background: #0070f3; color: white; border: none; font-weight: bold;">
+            Create Host Room 💻
+          </button>
+        </div>
+      </div>
+      <p id="joinError" class="error"></p>
+    </main>
+
+    <!-- ==================== LOBBY SCREEN (For Host) ==================== -->
+    <section id="lobby-screen" class="hero-card" style="display: none;">
+      <div class="lobby-container" style="text-align: center; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #4CAF50; margin-bottom: 10px;">🎮 Live Quiz Lobby</h1>
+        <p style="font-size: 1.1rem; color: #555;">Scan the QR code or click the link below to join the room!</p>
+
+        <!-- QR Code Wrapper -->
+        <div id="qr-code-wrapper" style="margin: 25px 0;">
+          <img id="lobby-qr-img" src="" alt="Lobby QR Code" style="border: 10px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.15); border-radius: 8px; max-width: 250px;" />
+        </div>
+
+        <!-- Clickable Join Link -->
+        <div style="margin: 15px 0;">
+          <a id="lobby-join-link" class="lobby-link" href="#" target="_blank">Loading link...</a>
+        </div>
+
+        <h2 style="margin: 20px 0 10px 0;">Room Code: <span id="lobby-room-code" style="color: #007bff; letter-spacing: 2px;">------</span></h2>
+
+        <hr style="border: 0; height: 1px; background: #eee; margin: 30px 0;" />
+
+        <!-- Connected Players Grid -->
+        <div class="players-box">
+          <h3>Joined Players (<span id="lobby-player-count">0</span>)</h3>
+          <div id="lobby-players-list" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; min-height: 50px;">
+            <!-- Badges load here dynamically -->
+          </div>
+        </div>
+
+        <!-- Start button -->
+        <div id="host-controls" style="margin-top: 30px; display: none;">
+          <button id="start-game-btn" style="background-color: #28a745; color: white; border: none; padding: 15px 40px; font-size: 1.2rem; border-radius: 30px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            Start Game 🚀
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PLAYER JOIN/SIGN-IN SCREEN ==================== -->
+    <section id="player-join-screen" class="hero-card" style="display: none;">
+      <div class="join-container" style="text-align: center; max-width: 400px; margin: 50px auto auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); background: #ffffff;">
+        <h2 style="margin-bottom: 10px; color: #333;">Ready to Play? 🏆</h2>
+        <p style="color: #666; margin-bottom: 25px;">Enter your name to join the live quiz room.</p>
+
+        <div style="margin-bottom: 20px;">
+          <input type="text" id="player-name-input" placeholder="Type your name..." style="width: 100%; padding: 12px 20px; font-size: 1.1rem; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; outline: none;" />
+        </div>
+
+        <button id="join-lobby-btn" style="width: 100%; background-color: #007bff; color: white; border: none; padding: 12px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; font-weight: bold;">
+          Join Lobby 🚪
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SUPER CLEAN HOST PANEL ==================== -->
+    <section id="hostPanel" class="host-layout hidden">
+      <aside class="card host-sidebar">
+        <div class="section-title">
+          <p class="eyebrow">Host Control</p>
+          <h2>Quiz Panel</h2>
+        </div>
+
+        <div class="host-buttons" style="margin-top: 20px;">
+          <button id="startQuiz">Start / Restart</button>
+          <button id="revealAnswer" class="accent">Show Answer</button>
+          <button id="nextQuestion" class="secondary">Next Question</button>
+        </div>
+
+        <div class="mini-info">
+          <div>
+            <span>Participants</span>
+            <strong id="participantCount">(0)</strong>
+          </div>
+          <div>
+            <span>Progress</span>
+            <strong id="progress">0/0</strong>
+          </div>
+        </div>
+      </aside>
+      <main class="host-main">
+        <section class="card question-card">
+          <div class="topline">
+            <div>
+              <p class="eyebrow">Current Question</p>
+              <h2 id="hostQuestion">Question</h2>
+            </div>
+          </div>
+          <div id="hostOptions" class="option-list"></div>
+          <h3>Live responses</h3>
+          <div id="bars"></div>
+          <h3>Participants</h3>
+          <div id="participants" class="chips"></div>
+          <div id="hostExplanation" class="explanation hidden"></div>
+        </section>
+
+        <!-- Question manager -->
+        <section class="card manager-card">
+          <div class="manager-header">
+            <div>
+              <p class="eyebrow">Question Manager</p>
+              <h2>Add or Edit Questions</h2>
+            </div>
+            <button id="clearForm" class="secondary">Clear Form</button>
+          </div>
+          <div class="form-grid">
+            <div class="field full">
+              <label>Question</label>
+              <textarea id="qmQuestion" placeholder="Type your question here"></textarea>
+            </div>
+            <div class="field">
+              <label>Option A</label>
+              <input id="qmOption0" placeholder="Option A" />
+            </div>
+            <div class="field">
+              <label>Option B</label>
+              <input id="qmOption1" placeholder="Option B" />
+            </div>
+            <div class="field">
+              <label>Option C</label>
+              <input id="qmOption2" placeholder="Option C" />
+            </div>
+            <div class="field">
+              <label>Option D</label>
+              <input id="qmOption3" placeholder="Option D" />
+            </div>
+            <div class="field">
+              <label>Correct Answer</label>
+              <select id="qmAnswer">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Explanation</label>
+              <textarea id="qmExplanation" placeholder="Type the explanation to show after answer reveal"></textarea>
+            </div>
+          </div>
+          <div class="manager-actions">
+            <button id="saveQuestion">Add Question</button>
+            <span id="qmStatus" class="small-status"></span>
+          </div>
+          <div class="question-list-header">
+            <h3>Current Questions</h3>
+            <span id="questionCountBadge">0 questions</span>
+          </div>
+          <div id="questionList" class="question-list"></div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ==================== PLAYER PANEL ==================== -->
+    <section id="playerPanel" class="player-card hidden">
+      <div class="player-inner">
+        <p class="eyebrow" id="playerRoom"></p>
+        <h2 id="playerQuestion">Waiting for host...</h2>
+        <div id="playerOptions" class="player-options"></div>
+        <div id="playerExplanation" class="explanation hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Load Socket.io via secure, official CDN -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
+
+
+Indec
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Group Quiz Live</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Styling helper for dynamic elements */
+    .player-badge {
+      background-color: #e9ecef;
+      color: #495057;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      border: 1px solid #ced4da;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      animation: popIn 0.3s ease-out;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .lobby-link {
+      display: inline-block;
+      margin-top: 15px;
+      color: #0070f3;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 1.1rem;
+      word-break: break-all;
+    }
+    .lobby-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Bosch Banner / Header -->
+    <header class="main-header">
+      <div>
+        <p class="eyebrow">Interactive Group Quiz</p>
+        <h1>Live QR Quiz</h1>
+        <p class="subtitle">Create quiz rooms, collect live answers, and reveal explanations.</p>
+      </div>
+      <div class="pill" id="roomPill">No room</div>
+    </header>
+
+    <!-- ==================== WELCOME HOME SCREEN ==================== -->
+    <main id="home" class="hero-card">
+      <div class="hero-content" style="text-align: center;">
+        <p class="eyebrow">Start here</p>
+        <h2>Run a live quiz from your laptop</h2>
+        <p>
+          Create a host room, show the QR code/link, and participants can join instantly from their devices!
+        </p>
+
+        <!-- Host Room Setup Button -->
+        <div style="margin-top: 25px;">
+          <button id="createRoomBtn" class="btn-primary" style="padding: 12px 28px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; background: #0070f3; color: white; border: none; font-weight: bold;">
+            Create Host Room 💻
+          </button>
+        </div>
+      </div>
+      <p id="joinError" class="error"></p>
+    </main>
+
+    <!-- ==================== LOBBY SCREEN (For Host) ==================== -->
+    <section id="lobby-screen" class="hero-card" style="display: none;">
+      <div class="lobby-container" style="text-align: center; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <h1 style="color: #4CAF50; margin-bottom: 10px;">🎮 Live Quiz Lobby</h1>
+        <p style="font-size: 1.1rem; color: #555;">Scan the QR code or click the link below to join the room!</p>
+
+        <!-- QR Code Wrapper -->
+        <div id="qr-code-wrapper" style="margin: 25px 0;">
+          <img id="lobby-qr-img" src="" alt="Lobby QR Code" style="border: 10px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.15); border-radius: 8px; max-width: 250px;" />
+        </div>
+
+        <!-- Clickable Join Link -->
+        <div style="margin: 15px 0;">
+          <a id="lobby-join-link" class="lobby-link" href="#" target="_blank">Loading link...</a>
+        </div>
+
+        <h2 style="margin: 20px 0 10px 0;">Room Code: <span id="lobby-room-code" style="color: #007bff; letter-spacing: 2px;">------</span></h2>
+
+        <hr style="border: 0; height: 1px; background: #eee; margin: 30px 0;" />
+
+        <!-- Connected Players Grid -->
+        <div class="players-box">
+          <h3>Joined Players (<span id="lobby-player-count">0</span>)</h3>
+          <div id="lobby-players-list" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 15px; min-height: 50px;">
+            <!-- Badges load here dynamically -->
+          </div>
+        </div>
+
+        <!-- Start button -->
+        <div id="host-controls" style="margin-top: 30px; display: none;">
+          <button id="start-game-btn" style="background-color: #28a745; color: white; border: none; padding: 15px 40px; font-size: 1.2rem; border-radius: 30px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+            Start Game 🚀
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PLAYER JOIN/SIGN-IN SCREEN ==================== -->
+    <section id="player-join-screen" class="hero-card" style="display: none;">
+      <div class="join-container" style="text-align: center; max-width: 400px; margin: 50px auto auto; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); background: #ffffff;">
+        <h2 style="margin-bottom: 10px; color: #333;">Ready to Play? 🏆</h2>
+        <p style="color: #666; margin-bottom: 25px;">Enter your name to join the live quiz room.</p>
+
+        <div style="margin-bottom: 20px;">
+          <input type="text" id="player-name-input" placeholder="Gib deinen Namen ein..." style="width: 100%; padding: 12px 20px; font-size: 1.1rem; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; outline: none;" />
+        </div>
+
+        <button id="join-lobby-btn" style="width: 100%; background-color: #007bff; color: white; border: none; padding: 12px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; font-weight: bold;">
+          Join Lobby 🚪
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SUPER CLEAN HOST PANEL ==================== -->
+    <section id="hostPanel" class="host-layout hidden">
+      <aside class="card host-sidebar">
+        <div class="section-title">
+          <p class="eyebrow">Host Control</p>
+          <h2>Quiz Panel</h2>
+        </div>
+
+        <div class="host-buttons" style="margin-top: 20px;">
+          <button id="startQuiz">Start / Restart</button>
+          <button id="revealAnswer" class="accent">Show Answer</button>
+          <button id="nextQuestion" class="secondary">Next Question</button>
+        </div>
+
+        <div class="mini-info">
+          <div>
+            <span>Participants</span>
+            <strong id="participantCount">(0)</strong>
+          </div>
+          <div>
+            <span>Progress</span>
+            <strong id="progress">0/0</strong>
+          </div>
+        </div>
+      </aside>
+      <main class="host-main">
+        <section class="card question-card">
+          <div class="topline">
+            <div>
+              <p class="eyebrow">Current Question</p>
+              <h2 id="hostQuestion">Question</h2>
+            </div>
+          </div>
+          <div id="hostOptions" class="option-list"></div>
+          <h3>Live responses</h3>
+          <div id="bars"></div>
+          <h3>Participants</h3>
+          <div id="participants" class="chips"></div>
+          <div id="hostExplanation" class="explanation hidden"></div>
+        </section>
+
+        <!-- Question manager -->
+        <section class="card manager-card">
+          <div class="manager-header">
+            <div>
+              <p class="eyebrow">Question Manager</p>
+              <h2>Add or Edit Questions</h2>
+            </div>
+            <button id="clearForm" class="secondary">Clear Form</button>
+          </div>
+          <div class="form-grid">
+            <div class="field full">
+              <label>Question</label>
+              <textarea id="qmQuestion" placeholder="Type your question here"></textarea>
+            </div>
+            <div class="field">
+              <label>Option A</label>
+              <input id="qmOption0" placeholder="Option A" />
+            </div>
+            <div class="field">
+              <label>Option B</label>
+              <input id="qmOption1" placeholder="Option B" />
+            </div>
+            <div class="field">
+              <label>Option C</label>
+              <input id="qmOption2" placeholder="Option C" />
+            </div>
+            <div class="field">
+              <label>Option D</label>
+              <input id="qmOption3" placeholder="Option D" />
+            </div>
+            <div class="field">
+              <label>Correct Answer</label>
+              <select id="qmAnswer">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Explanation</label>
+              <textarea id="qmExplanation" placeholder="Type the explanation to show after answer reveal"></textarea>
+            </div>
+          </div>
+          <div class="manager-actions">
+            <button id="saveQuestion">Add Question</button>
+            <span id="qmStatus" class="small-status"></span>
+          </div>
+          <div class="question-list-header">
+            <h3>Current Questions</h3>
+            <span id="questionCountBadge">0 questions</span>
+          </div>
+          <div id="questionList" class="question-list"></div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ==================== PLAYER PANEL ==================== -->
+    <section id="playerPanel" class="player-card hidden">
+      <div class="player-inner">
+        <p class="eyebrow" id="playerRoom"></p>
+        <h2 id="playerQuestion">Waiting for host...</h2>
+        <div id="playerOptions" class="player-options"></div>
+        <div id="playerExplanation" class="explanation hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Load Socket.io via secure, official CDN -->
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
